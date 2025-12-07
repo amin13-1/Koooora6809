@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KOORA - النسخة النهائية</title>
+    <meta name="theme-color" content="#FFC107" id="theme-meta">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* 1. المتغيرات */
+        :root {
+            --primary-color: #FFC107;
+            --primary-dark: #f39c12;
+            --header-bg: #ffffff;
+            --bg-color: #f8f9fa;
+            --text-color: #212529;
+            --title-color: #1a1a1a;
+            --sub-title-color: #d35400;
+            --meta-color: #6c757d;
+            --card-bg: #ffffff;
+            --border-radius: 16px;
+            --shadow: 0 4px 20px rgba(0,0,0,0.05);
+            --border-color: #eee;
+        }
+
+        body.dark-mode {
+            --header-bg: #1a1a1a;
+            --bg-color: #121212;
+            --text-color: #e9ecef;
+            --title-color: #ffffff;
+            --sub-title-color: #ffca28;
+            --meta-color: #adb5bd;
+            --card-bg: #1e1e1e;
+            --shadow: 0 4px 20px rgba(0,0,0,0.4);
+            --border-color: #333;
+        }
+
+        /* 2. الخطوط */
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding-bottom: 90px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* 3. الهيدر */
+        header {
+            background-color: var(--header-bg);
+            height: 60px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 15px;
+            position: sticky; top: 0; z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .icon-btn {
+            font-size: 20px; color: var(--text-color);
+            width: 40px; height: 40px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; cursor: pointer;
+        }
+        .icon-btn:active { background: rgba(0,0,0,0.1); }
+        .logo-img { height: 40px; object-fit: contain; }
+
+        /* 4. شريط الفرق */
+        .teams-container {
+            position: sticky; top: 60px; z-index: 999;
+            background-color: var(--bg-color);
+            padding: 15px 0;
+            backdrop-filter: blur(8px);
+        }
+
+        .teams-scroll {
+            display: flex; overflow-x: auto; padding: 0 15px; gap: 12px;
+            scrollbar-width: none;
+        }
+        .teams-scroll::-webkit-scrollbar { display: none; }
+
+        .team-box {
+            width: 68px; height: 68px; min-width: 68px;
+            background: var(--card-bg);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0,0,0,0.04);
+            transition: transform 0.2s;
+        }
+        .team-box img { width: 60%; height: auto; }
+        .team-box:active { transform: scale(0.92); }
+
+        /* 5. المحتوى الرئيسي (Home) */
+        #main-view { padding: 0 15px; animation: fadeIn 0.4s; display: block; }
+        
+        .section-title {
+            font-weight: 800; font-size: 18px; margin: 20px 0 10px;
+            color: var(--title-color);
+        }
+
+        .hero-news {
+            position: relative; height: 250px; border-radius: 20px;
+            overflow: hidden; margin-bottom: 20px; box-shadow: var(--shadow);
+        }
+        .hero-news img { width: 100%; height: 100%; object-fit: cover; }
+        .hero-overlay {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            padding: 20px; color: white;
+        }
+
+        .grid-news { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .mini-card {
+            background: var(--card-bg); border-radius: 16px; overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        .mini-card img { width: 100%; height: 110px; object-fit: cover; }
+        .mini-content { padding: 12px; }
+        .mini-content h3 { font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--title-color); }
+        .mini-meta { font-size: 11px; color: var(--meta-color); }
+
+        /* 6. صفحة المقال الاحترافية */
+        #article-view {
+            display: none; background: var(--card-bg); min-height: 100vh;
+            padding-bottom: 60px; animation: slideUp 0.3s ease-out;
+        }
+
+        .art-hero-wrapper { padding: 20px 15px 0; }
+        .art-img {
+            width: 100%; height: 240px; object-fit: cover;
+            border-radius: 24px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .art-body { padding: 20px; }
+        .art-cat {
+            color: var(--primary-dark); font-weight: bold; font-size: 12px;
+            background: rgba(255, 193, 7, 0.15); padding: 4px 10px;
+            border-radius: 6px; display: inline-block; margin-bottom: 10px;
+        }
+        .art-title {
+            font-size: 22px; font-weight: 900; line-height: 1.4;
+            color: var(--title-color); margin-bottom: 15px;
+        }
+        .art-meta {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 25px;
+            padding-bottom: 15px; border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .writer-pic { width: 30px; height: 30px; border-radius: 50%; background: #ccc; }
+        .writer-info { font-size: 12px; color: var(--meta-color); }
+        .art-text { font-size: 17px; line-height: 1.8; color: var(--text-color); text-align: justify; }
+        .art-text p { margin-bottom: 15px; }
+        .art-text h2 {
+            font-size: 19px; font-weight: 800; color: var(--sub-title-color);
+            margin: 25px 0 10px 0; padding-right: 10px;
+            border-right: 4px solid var(--primary-color);
+        }
+        .back-btn {
+            position: fixed; bottom: 100px; left: 20px;
+            width: 50px; height: 50px; background: var(--text-color); color: var(--bg-color);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3); z-index: 1001; cursor: pointer;
+        }
+
+        /* =========================================
+           7. ستايلات صفحة المباريات (الجديدة)
+           ========================================= */
+        #matches-view {
+            display: none; padding: 0 15px; animation: fadeIn 0.4s;
+        }
+        
+        .league-header {
+            display: flex; align-items: center; gap: 10px;
+            margin: 25px 0 15px;
+            font-weight: 800; color: var(--title-color);
+        }
+        .league-flag { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+
+        .match-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 15px;
+            display: flex; /* لترتيب العناصر أفقياً */
+            align-items: stretch; /* ليكون الفاصل بطول البطاقة */
+            padding: 15px;
+            min-height: 100px;
+        }
+
+        /* الجهة اليمنى (الفرق) */
+        .match-teams-col {
+            flex: 1; /* يأخذ باقي المساحة */
+            display: flex; flex-direction: column; justify-content: center; gap: 15px;
+        }
+        .match-team-row { display: flex; align-items: center; gap: 10px; }
+        
+        /* شعار الفريق مربع بحواف مائلة */
+        .match-team-logo {
+            width: 35px; height: 35px;
+            background: var(--bg-color); /* خلفية خفيفة للشعار */
+            border-radius: 10px; /* حواف مائلة */
+            padding: 4px;
+            object-fit: contain;
+        }
+        .match-team-name { font-weight: 700; font-size: 14px; color: var(--title-color); }
+
+        /* الخط المتقطع */
+        .match-divider {
+            width: 1px;
+            border-left: 2px dashed #ccc;
+            margin: 0 15px;
+        }
+
+        /* الجهة اليسرى (النتيجة) */
+        .match-score-col {
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        
+        /* صندوق النتيجة البرتقالي فقط */
+        .score-box {
+            background-color: var(--primary-color);
+            color: #000;
+            padding: 8px 12px;
+            border-radius: 10px; /* حواف مائلة */
+            display: flex; flex-direction: column; align-items: center; gap: 5px;
+            font-weight: 900; font-size: 16px;
+            min-width: 45px;
+        }
+
+        /* حالة المباراة */
+        .match-status-text {
+            font-size: 10px; color: gray; margin-top: 5px; text-align: center;
+        }
+
+
+        /* 8. القائمة السفلية */
+        .nav-bar {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            height: 75px; background: var(--header-bg);
+            display: flex; justify-content: space-around; align-items: center;
+            border-top-left-radius: 25px; border-top-right-radius: 25px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05); z-index: 2000;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            color: #999; width: 60px; cursor: pointer; transition: all 0.3s;
+        }
+        .nav-item i { font-size: 20px; margin-bottom: 5px; transition: transform 0.3s; }
+        .nav-item span { font-size: 10px; font-weight: bold; }
+        .nav-item.active { color: var(--text-color); }
+        .nav-item.active i {
+            color: var(--primary-color);
+            transform: translateY(-5px);
+            text-shadow: 0 5px 10px rgba(255, 193, 7, 0.4);
+        }
+
+        /* 9. الإعدادات */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); z-index: 3000;
+            display: none; justify-content: center; align-items: center;
+            backdrop-filter: blur(3px);
+        }
+        .modal-card {
+            background: var(--card-bg); width: 85%; max-width: 320px;
+            border-radius: 20px; padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            transform: scale(0.9); transition: transform 0.2s;
+        }
+        .modal-overlay.open .modal-card { transform: scale(1); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .switch { position: relative; display: inline-block; width: 46px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary-color); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+        @keyframes slideUp { from{transform:translateY(50px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+    </style>
+</head>
+<body>
+
+    <!-- الهيدر -->
+    <header>
+        <div class="icon-btn" onclick="toggleSettings()"><i class="fas fa-cog"></i></div>
+        <img src="https://up6.cc/2025/10/176512235595161.png" alt="Logo" class="logo-img">
+        <div class="icon-btn"><i class="fas fa-search"></i></div>
+    </header>
+
+    <!-- شريط الفرق (يختفي في صفحة المقال) -->
+    <div class="teams-container" id="teamsStrip">
+        <div class="teams-scroll">
+            <div class="team-box"><img src="https://upload.wikimedia.org/wikipedia/en/thumb/5/56/Real_Madrid_CF.svg/100px-Real_Madrid_CF.svg.png"></div>
+            <div class="team-box"><img src="https://upload.wikimedia.org/wikipedia/en/thumb/4/47/FC_Barcelona_%28crest%29.svg/100px-FC_Barcelona_%28crest%29.svg.png"></div>
+            <div class="team-box"><img src="https://upload.wikimedia.org/wikipedia/en/thumb/7/7a/Manchester_United_FC_crest.svg/100px-Manchester_United_FC_crest.svg.png"></div>
+            <div class="team-box"><img src="https://upload.wikimedia.org/wikipedia/en/thumb/e/eb/Manchester_City_FC_badge.svg/100px-Manchester_City_FC_badge.svg.png"></div>
+            <div class="team-box"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/FC_Internazionale_Milano_2021.svg/100px-FC_Internazionale_Milano_2021.svg.png"></div>
+            <div class="team-box"><img src="https://upload.wikimedia.org/wikipedia/en/thumb/c/cc/Chelsea_FC.svg/100px-Chelsea_FC.svg.png"></div>
+            <div class="team-box"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg/100px-FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg.png"></div>
+        </div>
+    </div>
+
+    <!-- 1. المحتوى الرئيسي (الرئيسية) -->
+    <div id="main-view">
+        <div class="section-title">أبرز العناوين</div>
+
+        <div class="hero-news" onclick="openArticle('https://images.unsplash.com/photo-1517466787929-bc90951d0974?ixlib=rb-4.0.3&w=800&q=80', 'رونالدو يقلب موازين الدوري السعودي')">
+            <img src="https://images.unsplash.com/photo-1517466787929-bc90951d0974?ixlib=rb-4.0.3&w=800&q=80">
+            <div class="hero-overlay">
+                <span style="background:var(--primary-color); color:#000; font-size:10px; padding:3px 8px; border-radius:5px; font-weight:bold;">عاجل</span>
+                <h2 style="font-size:18px; margin-top:5px;">رونالدو يقلب موازين الدوري السعودي بصفقة تاريخية</h2>
+            </div>
+        </div>
+
+        <div class="grid-news">
+            <div class="mini-card" onclick="openArticle('https://images.unsplash.com/photo-1579952363873-27f3bade9f55?ixlib=rb-4.0.3&w=400&q=80', 'برشلونة بطلاً للشتاء')">
+                <img src="https://images.unsplash.com/photo-1579952363873-27f3bade9f55?ixlib=rb-4.0.3&w=400&q=80">
+                <div class="mini-content">
+                    <h3>برشلونة بطلاً للشتاء رسمياً</h3>
+                    <span class="mini-meta"><i class="far fa-clock"></i> 2س</span>
+                </div>
+            </div>
+            <div class="mini-card" onclick="openArticle('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?ixlib=rb-4.0.3&w=400&q=80', 'صلاح يرفض العرض المغري')">
+                <img src="https://images.unsplash.com/photo-1508098682722-e99c43a406b2?ixlib=rb-4.0.3&w=400&q=80">
+                <div class="mini-content">
+                    <h3>صلاح يرفض العرض المغري</h3>
+                    <span class="mini-meta"><i class="far fa-clock"></i> 3س</span>
+                </div>
+            </div>
+            <!-- المزيد من الأخبار... -->
+        </div>
+    </div>
+
+    <!-- 2. صفحة المباريات (الجديدة) -->
+    <div id="matches-view">
+        <div id="matches-container">
+            <div style="text-align:center; padding:50px; color:#888;">جاري تحميل المباريات...</div>
+        </div>
+    </div>
+
+    <!-- 3. واجهة قراءة المقال -->
+    <div id="article-view">
+        <div class="art-hero-wrapper">
+            <img id="art-img" src="" class="art-img">
+        </div>
+        <div class="art-body">
+            <span class="art-cat">كرة عالمية</span>
+            <h1 id="art-title" class="art-title">عنوان المقال</h1>
+            <div class="art-meta">
+                <div class="writer-pic"></div>
+                <div class="writer-info"><strong>هيئة التحرير</strong><br><span>منذ 3 ساعات</span></div>
+            </div>
+            <div class="art-text">
+                <p>هذا النص يمثل مقدمة الخبر، حيث يتم سرد التفاصيل الأولية للحدث بطريقة مشوقة.</p>
+                <h2>تفاصيل الصفقة المنتظرة</h2>
+                <p>تشير المصادر المؤكدة إلى أن المفاوضات وصلت لمرحلة الحسم. الجدير بالذكر أن هذا الانتقال سيغير خريطة المنافسة.</p>
+            </div>
+        </div>
+        <div class="back-btn" onclick="closeArticle()"><i class="fas fa-arrow-right"></i></div>
+    </div>
+
+    <!-- نافذة الإعدادات -->
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header"><h3>الإعدادات</h3><i class="fas fa-times" onclick="toggleSettings()" style="cursor:pointer"></i></div>
+            <div class="setting-row">
+                <div style="display:flex; align-items:center; gap:10px;"><i class="fas fa-moon"></i><span>الوضع المظلم</span></div>
+                <label class="switch"><input type="checkbox" id="darkModeSwitch"><span class="slider"></span></label>
+            </div>
+        </div>
+    </div>
+
+    <!-- القائمة السفلية -->
+    <nav class="nav-bar">
+        <div class="nav-item active" onclick="showPage('home', this)"><i class="fas fa-home"></i><span>الرئيسية</span></div>
+        <div class="nav-item"><i class="fas fa-list-ol"></i><span>الترتيب</span></div>
+        <div class="nav-item"><i class="fas fa-play-circle"></i><span>مباشر</span></div>
+        <div class="nav-item" onclick="showPage('matches', this)"><i class="fas fa-futbol"></i><span>مباريات</span></div>
+    </nav>
+
+    <script>
+        // المتغيرات
+        const mainView = document.getElementById('main-view');
+        const matchesView = document.getElementById('matches-view');
+        const articleView = document.getElementById('article-view');
+        const modal = document.getElementById('settingsModal');
+        const darkSwitch = document.getElementById('darkModeSwitch');
+        let savedScroll = 0;
+
+        // --- 1. التنقل بين الصفحات الرئيسية (الرئيسية / المباريات) ---
+        function showPage(page, btnElement) {
+            // إخفاء كل الصفحات
+            mainView.style.display = 'none';
+            matchesView.style.display = 'none';
+            articleView.style.display = 'none';
+            document.getElementById('teamsStrip').style.display = 'block'; // شريط الفرق يظهر في الصفحتين
+
+            // تحديث أزرار القائمة
+            if(btnElement) {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                btnElement.classList.add('active');
+            }
+
+            if (page === 'home') {
+                mainView.style.display = 'block';
+            } else if (page === 'matches') {
+                matchesView.style.display = 'block';
+                fetchMatches(); // استدعاء API المباريات
+            }
+        }
+
+        // --- 2. API المباريات ---
+        async function fetchMatches() {
+            const container = document.getElementById('matches-container');
+            // تاريخ اليوم
+            const date = new Date().toISOString().slice(0, 10);
+            const API_URL = `https://ws.kora-api.top/api/matches/${date}`;
+            const IMG_PATH = "https://ws.kora-api.top/uploads/team/";
+
+            try {
+                const response = await fetch(API_URL);
+                const matches = await response.json();
+
+                container.innerHTML = "";
+
+                if (!matches || matches.length === 0) {
+                    container.innerHTML = "<div style='text-align:center; padding:50px;'>لا توجد مباريات اليوم</div>";
+                    return;
+                }
+
+                // تجميع المباريات (هنا سنضع عنوان وهمي للدوري للتوضيح)
+                let html = `<div class="league-header">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/b/b4/Flag_of_Turkey.svg" class="league-flag">
+                                <sp

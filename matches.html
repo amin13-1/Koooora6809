@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KOORA - المباريات</title>
+    <meta name="theme-color" content="#FFC107" id="theme-meta">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- المتغيرات --- */
+        :root {
+            --primary-color: #FFC107;
+            --blue-color: #3f72af;
+            --header-bg: #ffffff;
+            --bg-color: #f8f9fa;
+            --text-color: #212529;
+            --title-color: #1a1a1a;
+            --card-bg: #ffffff;
+            --border-color: #e6e6e6;
+            --shadow: 0 4px 15px rgba(0,0,0,0.03);
+            --logo-bg: #f8f9fa;
+        }
+
+        body.dark-mode {
+            --header-bg: #1a1a1a;
+            --bg-color: #121212;
+            --text-color: #e9ecef;
+            --title-color: #ffffff;
+            --card-bg: #1e1e1e;
+            --border-color: #333;
+            --shadow: 0 4px 20px rgba(0,0,0,0.4);
+            --logo-bg: #2d2d2d;
+            --blue-color: #3a6085;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-color); color: var(--text-color); padding-bottom: 90px; transition: background 0.3s; }
+        a { text-decoration: none; color: inherit; }
+
+        /* --- الهيدر وشريط الفرق --- */
+        header { background-color: var(--header-bg); height: 60px; display: flex; justify-content: space-between; align-items: center; padding: 0 15px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .icon-btn { font-size: 20px; color: var(--text-color); width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer; transition: 0.2s; }
+        .logo-img { height: 40px; object-fit: contain; }
+
+        .teams-container { position: sticky; top: 60px; z-index: 999; background-color: var(--bg-color); padding: 15px 0; backdrop-filter: blur(8px); }
+        .teams-scroll { display: flex; overflow-x: auto; padding: 0 15px; gap: 12px; scrollbar-width: none; }
+        .teams-scroll::-webkit-scrollbar { display: none; }
+        .team-box { width: 68px; height: 68px; min-width: 68px; background: var(--card-bg); border-radius: 16px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.05); }
+        .team-box img { width: 60%; }
+
+        /* --- حاوية المباريات --- */
+        #matches-container { padding: 0 15px; animation: fadeIn 0.4s ease-out; min-height: 300px; }
+        
+        .league-title {
+            display: flex; align-items: center; gap: 10px; margin: 25px 0 12px;
+            font-weight: 800; font-size: 15px; color: var(--title-color); opacity: 0.9;
+        }
+        .league-flag { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+
+        /* --- بطاقة المباراة --- */
+        .match-card {
+            background-color: var(--card-bg);
+            border-radius: 18px;
+            padding: 10px 15px;
+            display: flex; align-items: center;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            height: 95px;
+            position: relative;
+            overflow: visible; /* للسماح بظهور النقطة الحمراء خارج الحدود إذا لزم */
+        }
+
+        /* يمين: الفرق */
+        .mc-teams { flex: 1; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+        .mc-row { display: flex; align-items: center; gap: 10px; }
+        .mc-logo-box {
+            width: 30px; height: 30px; min-width: 30px;
+            background: var(--logo-bg); border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            border: 1px solid var(--border-color);
+        }
+        .mc-logo-box img { width: 70%; height: 70%; object-fit: contain; }
+        .mc-name { font-size: 13px; font-weight: 700; color: var(--title-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
+
+        /* وسط: الفاصل المتقطع (قصير) */
+        .mc-divider {
+            width: 1px; height: 40px; /* قصير جداً */
+            border-left: 2px dashed #ccc;
+            margin: 0 12px; opacity: 0.5;
+        }
+
+        /* يسار: النتيجة */
+        .mc-score-col {
+            position: relative;
+            display: flex; align-items: center; justify-content: center;
+            width: 40px; /* عرض ثابت للمنطقة اليسرى */
+        }
+
+        /* صندوق النتيجة (رقيق جداً) */
+        .score-box {
+            width: 28px; /* عرض رقيق جداً */
+            padding: 5px 0;
+            border-radius: 8px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 4px;
+            font-weight: 900;
+            font-size: 15px;
+            line-height: 1;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .score-box.blue { background: var(--blue-color); color: #fff; }
+        .score-box.live { background: var(--primary-color); color: #000; box-shadow: 0 0 10px rgba(255, 193, 7, 0.4); }
+
+        .score-sep {
+            width: 12px; height: 1px;
+            background-image: linear-gradient(to right, rgba(255,255,255,0.6) 50%, transparent 50%);
+            background-size: 3px 1px;
+        }
+        .score-box.live .score-sep { background-image: linear-gradient(to right, rgba(0,0,0,0.4) 50%, transparent 50%); }
+
+        .match-time { font-size: 11px; font-weight: bold; direction: ltr; }
+
+        /* النقطة الحمراء (Positioned Correctly) */
+        .live-dot {
+            position: absolute;
+            top: 50%;
+            right: -10px; /* مكانها الصحيح يمين الصندوق */
+            transform: translateY(-50%);
+            width: 7px; height: 7px;
+            background: #ff3b30;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #ff3b30;
+            animation: pulseRed 1.2s infinite;
+        }
+
+        .loader { border: 3px solid #f3f3f3; border-top: 3px solid var(--primary-color); border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 50px auto; }
+
+        @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+        @keyframes pulseRed { 0% {opacity:1; transform:translateY(-50%) scale(1);} 50% {opacity:0.5; transform:translateY(-50%) scale(1.4);} 100% {opacity:1; transform:translateY(-50%) scale(1);} }
+        @keyframes spin { 0% {transform:rotate(0deg);} 100% {transform:rotate(360deg);} }
+
+        /* القائمة السفلية */
+        .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; height: 75px; background: var(--header-bg); display: flex; justify-content: space-around; align-items: center; border-top-left-radius: 25px; border-top-right-radius: 25px; box-shadow: 0 -5px 20px rgba(0,0,0,0.05); z-index: 2000; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: #999; width: 60px; cursor: pointer; transition: 0.3s; }
+        .nav-item i { font-size: 20px; margin-bottom: 5px; } .nav-item span { font-size: 10px; font-weight: bold; }
+        .nav-item.active { color: var(--text-color); } .nav-item.active i { color: var(--primary-color); transform: translateY(-5px); }
+        
+        /* الإعدادات */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 3000; backdrop-filter: blur(2px); }
+        .modal-card { background: var(--card-bg); width: 85%; max-width: 300px; padding: 25px; border-radius: 20px; }
+        .switch { position: relative; display: inline-block; width: 46px; height: 24px; } .switch input { opacity: 0; width: 0; height: 0; } .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; } .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; } input:checked + .slider { background-color: var(--primary-color); } input:checked + .slider:before { transform: translateX(22px); }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="icon-btn" onclick="toggleSettings()"><i class="fas fa-cog"></i></div>
+        <img src="https://up6.cc/2025/10/176512235595161.png" alt="Logo" class="logo-img">
+        <div class="icon-btn"><i class="fas fa-search"></i></div>
+    </header>
+
+    <div class="teams-container">
+        <div class="teams-scroll">
+            <div class="team-box"><img src="https://upload.wikimedia.org/wikipedia/en/thumb/5/56/Real_Madrid_CF.svg/100px-Real_Madrid_CF.svg.png"></div>
+            <div class="team-box"><img src="https://upload.wikimedia.org/wikipedia/en/thumb/4/47/FC_Barcelona_%28crest%29.svg/100px-FC_Barcelona_%28crest%29.svg.png"></div>
+            <div class="team-box"><img src="https://upload.wikimedia.org/wikipedia/en/thumb/7/7a/Manchester_United_FC_crest.svg/100px-Manchester_United_FC_crest.svg.png"></div>
+            <div class="team-box"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg/100px-FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg.png"></div>
+        </div>
+    </div>
+
+    <div id="matches-container">
+        <div class="loader"></div>
+    </div>
+
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:20px;">
+                <h3>الإعدادات</h3><i class="fas fa-times" onclick="toggleSettings()" style="cursor:pointer"></i>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span><i class="fas fa-moon"></i> الوضع المظلم</span>
+                <label class="switch"><input type="checkbox" id="darkModeSwitch"><span class="slider"></span></label>
+            </div>
+        </div>
+    </div>
+
+    <nav class="nav-bar">
+        <!-- رابط لصفحة الرئيسية -->
+        <a href="index.html" class="nav-item">
+            <i class="fas fa-home"></i><span>الرئيسية</span>
+        </a>
+        <a href="#" class="nav-item">
+            <i class="fas fa-list-ol"></i><span>الترتيب</span>
+        </a>
+        <a href="#" class="nav-item">
+            <i class="fas fa-play-circle"></i><span>مباشر</span>
+        </a>
+        <!-- رابط لصفحة المباريات (نشط) -->
+        <a href="matches.html" class="nav-item active">
+            <i class="fas fa-futbol"></i><span>مباريات</span>
+        </a>
+    </nav>
+
+    <script>
+        async function fetchMatches() {
+            const container = document.getElementById('matches-container');
+            const date = new Date().toISOString().slice(0, 10);
+            const API_URL = `https://ws.kora-api.top/api/matches/${date}`;
+            const IMG_URL = "https://ws.kora-api.top/uploads/team/";
+
+            try {
+                const req = await fetch(API_URL);
+                const data = await req.json();
+                container.innerHTML = "";
+
+                if (!data || data.length === 0) {
+                    renderMockMatches(container); // إذا لم توجد مباريات نعرض الوهمية للتجربة
+                    return;
+                }
+
+                let html = `<div class="league-title"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Flag_of_Canada_%28Pantone%29.svg/1200px-Flag_of_Canada_%28Pantone%29.svg.png" class="league-flag"><span>مباريات اليوم</span></div>`;
+                
+                data.forEach(m => {
+                    let hS = '-', aS = '-', time = m.time || '00:00';
+                    if (m.score) {
+                        const s = m.score.split('-');
+                        hS = s[0]; aS = s[1];
+                    }
+                    let type = "upcoming";
+                    if (m.status === 1) type = "live";
+                    if (m.status === 2) type = "finished";
+
+                    html += createCard(m.home, m.home_logo ? IMG_URL+m.home_logo : '', m.away, m.away_logo ? IMG_URL+m.away_logo : '', hS, aS, time, type);
+                });
+                container.innerHTML = html;
+
+            } catch (e) {
+                renderMockMatches(container);
+            }
+        }
+
+        function createCard(h, hImg, a, aImg, hS, aS, time, type) {
+            let boxClass = "blue", content = "", dot = "";
+
+            if (type === "live") {
+                boxClass = "live";
+                dot = `<div class="live-dot"></div>`;
+                content = `<span class="score-num">${hS}</span><div class="score-sep"></div><span class="score-num">${aS}</span>`;
+            } else if (type === "finished") {
+                content = `<span class="score-num">${hS}</span><div class="score-sep"></div><span class="score-num">${aS}</span>`;
+            } else {
+                content = `<span class="match-time">${time}</span>`;
+            }
+
+            return `
+            <div class="match-card">
+                <div class="mc-teams">
+                    <div class="mc-row"><div class="mc-logo-box"><img src="${hImg}" onerror="this.style.display='none'"></div><span class="mc-name">${h}</span></div>
+                    <div class="mc-row"><div class="mc-logo-box"><img src="${aImg}" onerror="this.style.display='none'"></div><span class="mc-name">${a}</span></div>
+                </div>
+                <div class="mc-divider"></div>
+                <div class="mc-score-col">
+                    ${dot}
+                    <div class="score-box ${boxClass}">${content}</div>
+                </div>
+            </div>`;
+        }
+
+        function renderMockMatches(container) {
+            let html = `
+                <div class="league-title"><img src="https://upload.wikimedia.org/wikipedia/en/thumb/a/ae/Flag_of_the_United_Kingdom.svg/1200px-Flag_of_the_United_Kingdom.svg.png" class="league-flag"><span>الدوري الإنجليزي</span></div>
+                ${createCard("ليفربول", "https://upload.wikimedia.org/wikipedia/en/thumb/0/0c/Liverpool_FC.svg/1200px-Liverpool_FC.svg.png", "تشيلسي", "https://upload.wikimedia.org/wikipedia/en/thumb/c/cc/Chelsea_FC.svg/1200px-Chelsea_FC.svg.png", "2", "1", "77'", "live")}
+                
+                <div class="league-title"><img src="https://upload.wikimedia.org/wikipedia/en/thumb/f/f3/Flag_of_Russia.svg/1200px-Flag_of_Russia.svg.png" class="league-flag"><span>الدوري الروسي</span></div>
+                ${createCard("زينيت", "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Zenit_Saint_Petersburg_logo.svg/1200px-Zenit_Saint_Petersburg_logo.svg.png", "سبارتاك", "https://upload.wikimedia.org/wikipedia/en/thumb/0/07/FC_Spartak_Moscow_Logo.svg/1200px-FC_Spartak_Moscow_Logo.svg.png", "-", "-", "21:00", "upcoming")}
+            `;
+            container.innerHTML = html;
+        }
+
+        fetchMatches();
+
+        function toggleSettings() {
+            const m = document.getElementById('settingsModal');
+            m.style.display = (m.style.display == 'flex') ? 'none' : 'flex';
+        }
+        document.getElementById('darkModeSwitch').addEventListener('change', (e) => {
+            document.body.classList.toggle('dark-mode', e.target.checked);
+            document.getElementById('theme-meta').content = e.target.checked ? "#1a1a1a" : "#FFC107";
+        });
+    </script>
+</body>
+</html>
