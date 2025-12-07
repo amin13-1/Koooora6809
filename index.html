@@ -440,4 +440,107 @@
                 // تجميع المباريات (هنا سنضع عنوان وهمي للدوري للتوضيح)
                 let html = `<div class="league-header">
                                 <img src="https://upload.wikimedia.org/wikipedia/commons/b/b4/Flag_of_Turkey.svg" class="league-flag">
-                                <sp
+                                <span>مباريات اليوم</span>
+                            </div>`;
+
+                matches.forEach(m => {
+                    const homeImg = m.home_logo ? IMG_PATH + m.home_logo : '';
+                    const awayImg = m.away_logo ? IMG_PATH + m.away_logo : '';
+                    
+                    // حالة النتيجة (إذا لم تبدأ نضع - بدل 0)
+                    let homeScore = m.score ? m.score.split('-')[0] : '-';
+                    let awayScore = m.score ? m.score.split('-')[1] : '-';
+                    let status = m.time || 'لم تبدأ';
+
+                    if (m.status === 1) status = 'مباشر'; // جارية
+                    if (m.status === 2) status = 'انتهت';
+
+                    html += `
+                    <div class="match-card">
+                        <!-- اليمين: الفرق -->
+                        <div class="match-teams-col">
+                            <div class="match-team-row">
+                                <img src="${homeImg}" class="match-team-logo" onerror="this.style.display='none'">
+                                <span class="match-team-name">${m.home}</span>
+                            </div>
+                            <div class="match-team-row">
+                                <img src="${awayImg}" class="match-team-logo" onerror="this.style.display='none'">
+                                <span class="match-team-name">${m.away}</span>
+                            </div>
+                        </div>
+
+                        <!-- الخط المتقطع -->
+                        <div class="match-divider"></div>
+
+                        <!-- اليسار: النتيجة (خلفية برتقالية للنتيجة فقط) -->
+                        <div class="match-score-col">
+                            <div class="score-box">
+                                <span>${homeScore}</span>
+                                <span>${awayScore}</span>
+                            </div>
+                            <!-- لا يوجد وقت في الأسفل كما طلبت -->
+                        </div>
+                    </div>`;
+                });
+
+                container.innerHTML = html;
+
+            } catch (e) {
+                // بيانات وهمية للتجربة في حال فشل الـ API
+                container.innerHTML = `
+                    <div class="league-header"><img src="https://upload.wikimedia.org/wikipedia/commons/2/20/Flag_of_the_Netherlands.svg" class="league-flag"><span>دوري تجريبي</span></div>
+                    
+                    <div class="match-card">
+                        <div class="match-teams-col">
+                            <div class="match-team-row"><img src="https://upload.wikimedia.org/wikipedia/en/thumb/7/79/Ajax_Amsterdam.svg/1200px-Ajax_Amsterdam.svg.png" class="match-team-logo"><span class="match-team-name">أياكس</span></div>
+                            <div class="match-team-row"><img src="https://upload.wikimedia.org/wikipedia/en/thumb/0/05/PSV_Eindhoven.svg/1200px-PSV_Eindhoven.svg.png" class="match-team-logo"><span class="match-team-name">آيندهوفن</span></div>
+                        </div>
+                        <div class="match-divider"></div>
+                        <div class="match-score-col">
+                            <div class="score-box"><span>2</span><span>1</span></div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // --- 3. بقية الوظائف (المقال، الإعدادات) ---
+        function openArticle(img, title) {
+            savedScroll = window.scrollY;
+            document.getElementById('art-img').src = img;
+            document.getElementById('art-title').innerText = title;
+            document.getElementById('teamsStrip').style.display = 'none'; // إخفاء الشريط في المقال
+            mainView.style.display = 'none';
+            matchesView.style.display = 'none';
+            articleView.style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+
+        function closeArticle() {
+            articleView.style.display = 'none';
+            document.getElementById('teamsStrip').style.display = 'block';
+            mainView.style.display = 'block';
+            // إعادة تفعيل زر الرئيسية
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.querySelector('.nav-item:first-child').classList.add('active');
+            window.scrollTo(0, savedScroll);
+        }
+
+        function toggleSettings() {
+            if (modal.style.display === 'flex') {
+                modal.classList.remove('open');
+                setTimeout(() => modal.style.display = 'none', 200);
+            } else {
+                modal.style.display = 'flex';
+                setTimeout(() => modal.classList.add('open'), 10);
+            }
+        }
+
+        darkSwitch.addEventListener('change', (e) => {
+            document.body.classList.toggle('dark-mode', e.target.checked);
+            document.getElementById('theme-meta').content = e.target.checked ? "#1a1a1a" : "#FFC107";
+        });
+    </script>
+
+</body>
+</html>
